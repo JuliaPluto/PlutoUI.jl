@@ -501,7 +501,9 @@ const toc_css = @htl """
 	display: block;
 	box-sizing: border-box;
 	min-height: 24px;
-	line-height: 24px;
+	/* Unitless, so that the line grows with enlarged text instead of clipping it. */
+	line-height: 1.5;
+	align-content: center;
 	overflow: hidden;
 	text-overflow: ellipsis;
 	border-radius: .2em;
