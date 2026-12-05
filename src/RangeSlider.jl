@@ -160,6 +160,9 @@ begin
 				'max': stop,
 			},
 			tooltips: $(rs.show_value) && [formatter, formatter],
+			// Name the two handles, and announce their values as the tooltips show them.
+			ariaFormat: formatter,
+			handleAttributes: [{ "aria-label": "Range start" }, { "aria-label": "Range end" }],
 			step: step,
 		});
 		

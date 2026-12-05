@@ -323,6 +323,18 @@ transform(el, x) = AbstractPlutoDingetjes.Bonds.transform_value(el, x)
     @test default(el) == tan
 
 
+    # Screen readers get the value, not the index that the input holds
+    html(x) = sprint(show, MIME"text/html"(), x; context=:pluto_supported_integration_features => [AbstractPlutoDingetjes.Bonds.transform_value])
+    for show_value in (false, true)
+        out = html(Slider([0.25, 0.75]; show_value))
+        @test occursin("aria-valuetext", out)
+        @test occursin("0.75", out)
+        @test occursin("<output", out) == show_value
+    end
+    @test !occursin("aria-valuetext", html(Slider([sin, cos])))
+    @test occursin("aria-valuetext", html(Slider([sin, cos]; show_value=true)))
+    @test occursin("Range start", html(RangeSlider(1:10)))
+
     # Downsampling Slider ranges
     x1 = [1,2,3]
     x2 = rand(500)
