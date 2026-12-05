@@ -335,6 +335,27 @@ transform(el, x) = AbstractPlutoDingetjes.Bonds.transform_value(el, x)
     @test occursin("aria-valuetext", html(Slider([sin, cos]; show_value=true)))
     @test occursin("Range start", html(RangeSlider(1:10)))
 
+    # The script polls the DOM, so it is skipped if the hidden-output input already holds the text to announce
+    for values in (1:100, Base.OneTo(5), collect(1:5), ["1", "2", "3"])
+        out = html(Slider(values))
+        @test occursin("type='range'", out)
+        @test !occursin("<script", out)
+    end
+    out = html(Slider(1:100; show_value=true))
+    @test occursin("<script", out)
+    @test occursin("setInterval", out)
+    @test occursin("<output", out)
+    for values in (0:0.1:1, 2:101, 100:-1:1, 1.0:3.0, [1, 2, 4], 1:10_000, ["a", "b"], ["2", "1"])
+        out = html(Slider(values))
+        @test occursin("aria-valuetext", out)
+        @test occursin("setInterval", out)
+        @test !occursin("<output", out)
+    end
+    out = html(Slider(1:100; show_value=x -> "$x m"))
+    @test occursin("aria-valuetext", out)
+    @test occursin("100 m", out)
+    @test occursin("<output", out)
+
     # Downsampling Slider ranges
     x1 = [1,2,3]
     x2 = rand(500)

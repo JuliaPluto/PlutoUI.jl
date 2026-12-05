@@ -191,7 +191,10 @@ begin
 		
 		# The `value` of the input is an index, so screen readers need the value as text. Other objects are only converted to text if it is also shown.
 		announce_value = slider.show_value || all(x -> x isa Union{Number,AbstractString,AbstractChar,Symbol}, slider.values)
-		
+		displays = announce_value ? string.(slider.formatter.(slider.values)) : String[]
+		# The script polls the input, so skip it when there is no output to update and the index already reads as the value.
+		needs_script = slider.show_value || any(((i, text),) -> text != string(i), enumerate(displays))
+
 		show(io, m, @htl(
 			"""<input $((
 				type="range",
@@ -199,11 +202,11 @@ begin
 				max=length(slider.values),
 				value=start_index,
 			))>$(
-					announce_value ? @htl(
+					needs_script ? @htl(
 					"""<script>
 					const input_el = currentScript.previousElementSibling
 					const output_el = $(slider.show_value) ? currentScript.nextElementSibling : null
-					const displays = $(string.(slider.formatter.(slider.values)))
+					const displays = $(displays)
 
 					if (output_el) {
 						input_el.id ||= "plutoui-slider-" + Math.random().toString(36).slice(2)
