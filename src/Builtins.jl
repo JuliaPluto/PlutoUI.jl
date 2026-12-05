@@ -189,6 +189,12 @@ begin
 
 		start_index = findfirst(isequal(slider.default), slider.values)
 		
+		# The `value` of the input is an index, so screen readers need the value as text. Other objects are only converted to text if it is also shown.
+		announce_value = slider.show_value || all(x -> x isa Union{Number,AbstractString,AbstractChar,Symbol}, slider.values)
+		displays = announce_value ? string.(slider.formatter.(slider.values)) : String[]
+		# The script polls the input, so skip it when there is no output to update and the index already reads as the value.
+		needs_script = slider.show_value || any(((i, text),) -> text != string(i), enumerate(displays))
+
 		show(io, m, @htl(
 			"""<input $((
 				type="range",
@@ -196,15 +202,27 @@ begin
 				max=length(slider.values),
 				value=start_index,
 			))>$(
-					slider.show_value ? @htl(
+					needs_script ? @htl(
 					"""<script>
 					const input_el = currentScript.previousElementSibling
-					const output_el = currentScript.nextElementSibling
-					const displays = $(string.(slider.formatter.(slider.values)))
+					const output_el = $(slider.show_value) ? currentScript.nextElementSibling : null
+					const displays = $(displays)
+
+					if (output_el) {
+						input_el.id ||= "plutoui-slider-" + Math.random().toString(36).slice(2)
+						output_el.htmlFor.add(input_el.id)
+					}
 
 					let update_output = () => {
-						output_el.value = displays[input_el.valueAsNumber - 1]
+						const text = displays[input_el.valueAsNumber - 1]
+						if (input_el.getAttribute("aria-valuetext") !== text) {
+							input_el.setAttribute("aria-valuetext", text)
+						}
+						if (output_el && output_el.value !== text) {
+							output_el.value = text
+						}
 					}
+					update_output()
 					
 					input_el.addEventListener("input", update_output)
 					// We also poll for changes because the `input_el.value` can change from the outside, e.g. https://github.com/JuliaPluto/PlutoUI.jl/issues/277
@@ -213,13 +231,17 @@ begin
 						clearInterval(id)
 						input_el.removeEventListener("input", update_output)
 					})
-					</script><output style='
+					</script>$(
+						slider.show_value ? @htl(
+						"""<output aria-live="off" style='
 						font-family: system-ui;
 						font-variant-numeric: tabular-nums;
     					font-size: 15px;
     					margin-left: 3px;
     					transform: translateY(-4px);
     					display: inline-block;'>$(string(slider.formatter(slider.default)))</output>"""
+						) : nothing
+					)"""
 				) : nothing
 			)"""))
 	end
