@@ -492,10 +492,23 @@ const toc_css = @htl """
 
 .plutoui-toc section .toc-row {
 	white-space: nowrap;
+	padding-inline: .1em;
+	border-radius: .2em;
+}
+
+/* The whole row is the click target, at least 24px tall (WCAG 2.5.8). */
+.plutoui-toc section .toc-row > a {
+	display: block;
+	box-sizing: border-box;
+	min-height: 24px;
+	line-height: 24px;
 	overflow: hidden;
 	text-overflow: ellipsis;
-	padding: .1em;
 	border-radius: .2em;
+}
+/* Keep the outline inside the sidebar, which clips its overflow. */
+.plutoui-toc section .toc-row > a:focus-visible {
+	outline-offset: -2px;
 }
 
 .plutoui-toc section .toc-row.H1 {
@@ -525,7 +538,6 @@ const toc_css = @htl """
 
 .plutoui-toc.indent section a.H1 {
 	font-weight: 700;
-	line-height: 1em;
 }
 
 .plutoui-toc.indent section .after-H2 a { padding-left: 10px; }
