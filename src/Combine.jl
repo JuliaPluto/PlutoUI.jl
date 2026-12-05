@@ -157,9 +157,10 @@ begin
 		const values = Array(inputs.length)
 		
 		inputs.forEach(async (el,i) => {
-			el.oninput = (e) => {
+			// Assigning `oninput` here would replace the child's own handler.
+			el.addEventListener("input", (e) => {
 				e.stopPropagation()
-			}
+			})
 			const gen = Generators.input(el)
 			while(true) {
 				values[i] = await gen.next().value

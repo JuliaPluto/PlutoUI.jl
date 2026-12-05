@@ -154,9 +154,10 @@ begin
 			// private_value = public_value = input.value
 		}
 		
-		input.oninput = (e) => {
+		// Assigning `oninput` here would replace the child's own handler.
+		input.addEventListener("input", (e) => {
 			e.stopPropagation()
-		}
+		})
 		const gen = Generators.input(input)
 
 		// If the child does not have an initial value, the `gen.next().value` promise will never resolve. If it does, then it resolves instantly.

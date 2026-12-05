@@ -914,10 +914,11 @@ begin
                     },
                 })
 
-                form.oninput = (e) => {
+                // `addEventListener`, so that assigning `oninput` of the form does not stop `val` from being recorded.
+                form.addEventListener("input", (e) => {
                     val = e.target.value
                     // and bubble upwards
-                }
+                })
             </script>
             </form>""")
         show(io, m, h)

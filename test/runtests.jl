@@ -144,6 +144,20 @@ end
     hr(db2)
 end
 
+@testset "Input listeners" begin
+    # `combine` and `confirm` wrap widgets that may listen for `input` themselves. Assigning `oninput` on either side replaces the listener of the other.
+    html(x) = sprint(show, MIME"text/html"(), x; context=:pluto_supported_integration_features => [AbstractPlutoDingetjes.Bonds.transform_value])
+    for el in (
+        Radio(["a", "b"]),
+        PlutoUI.combine(Child -> @htl("$(Child(Radio(["a", "b"])))")),
+        PlutoUI.confirm(Radio(["a", "b"])),
+    )
+        out = html(el)
+        @test !occursin(r"\.oninput\s*=", out)
+        @test occursin("addEventListener(\"input\"", out)
+    end
+end
+
 function default(x)
     new = AbstractPlutoDingetjes.Bonds.initial_value(x)
     if Core.applicable(Base.get, x)
